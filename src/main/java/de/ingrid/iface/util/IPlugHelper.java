@@ -32,6 +32,7 @@ import java.util.Comparator;
 import java.util.List;
 
 import de.ingrid.utils.PlugDescription;
+import de.ingrid.utils.iplug.IPlugVersionInspector;
 
 
 /**
@@ -120,6 +121,23 @@ public class IPlugHelper {
         }
 
         return (PlugDescription[]) result.toArray(new PlugDescription[result.size()]);
+    }
+
+    /**
+     * Null-safe variant of {@link IPlugVersionInspector#getIPlugVersion(PlugDescription)}, which throws
+     * a NullPointerException if the plugdescription does not contain the field "fields".
+     *
+     * @param plugDescription The PlugDescription to inspect, may be null.
+     * @return The iPlug version, {@link IPlugVersionInspector#VERSION_UNKNOWN} if it cannot be determined.
+     */
+    public static String getIPlugVersionSafe(PlugDescription plugDescription) {
+        if (plugDescription == null) {
+            return IPlugVersionInspector.VERSION_UNKNOWN;
+        }
+        if (plugDescription.get(PlugDescription.FIELDS) == null) {
+            return hasDataType(plugDescription, "IDF_1.0") ? IPlugVersionInspector.VERSION_IDF_1_0_DSC_OBJECT : IPlugVersionInspector.VERSION_UNKNOWN;
+        }
+        return IPlugVersionInspector.getIPlugVersion(plugDescription);
     }
 
     public static PlugDescription[] sortPlugs(PlugDescription[] iPlugs, Comparator plugComparator) {

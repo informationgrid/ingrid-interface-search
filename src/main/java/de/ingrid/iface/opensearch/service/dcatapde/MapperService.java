@@ -32,6 +32,7 @@ import de.ingrid.iface.opensearch.model.dcatapde.catalog.*;
 import de.ingrid.iface.opensearch.model.dcatapde.general.*;
 import de.ingrid.iface.util.IBusHelper;
 import de.ingrid.iface.util.IBusQueryResultIterator;
+import de.ingrid.iface.util.IPlugHelper;
 import de.ingrid.iface.util.SearchInterfaceConfig;
 import de.ingrid.utils.IngridHit;
 import de.ingrid.utils.IngridHitDetail;
@@ -808,7 +809,7 @@ public class MapperService {
                     continue;
                 }
 
-                if (IPlugVersionInspector.getIPlugVersion(plugDescription).equals(IPlugVersionInspector.VERSION_IDF_1_0_DSC_OBJECT)) {
+                if (IPlugHelper.getIPlugVersionSafe(plugDescription).equals(IPlugVersionInspector.VERSION_IDF_1_0_DSC_OBJECT)) {
                     // add IDF data
                     Record idfRecord = (Record) hitDetail.get("idfRecord");
                     if (idfRecord == null) {

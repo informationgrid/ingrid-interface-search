@@ -570,7 +570,7 @@ public class OpensearchServlet extends HttpServlet implements SearchInterfaceSer
                         log.debug("Add detail data from IDF...");
                     }
                     PlugDescription plugDescription = iBusHelper.getPlugdescription(plugId);
-                    if (IPlugVersionInspector.getIPlugVersion(plugDescription).equals(IPlugVersionInspector.VERSION_IDF_1_0_DSC_OBJECT)) {
+                    if (IPlugHelper.getIPlugVersionSafe(plugDescription).equals(IPlugVersionInspector.VERSION_IDF_1_0_DSC_OBJECT)) {
                         // add IDF data
                         Record idfRecord = (Record) detail.get("idfRecord");
                         if (idfRecord == null) {
@@ -699,7 +699,7 @@ public class OpensearchServlet extends HttpServlet implements SearchInterfaceSer
 
         String qStr = null;
         PlugDescription plugDescription = ibusConnected ? iBusHelper.getPlugdescription(plugId) : null;
-        String iPlugVersion = ibusConnected ? IPlugVersionInspector.getIPlugVersion(plugDescription) : "";
+        String iPlugVersion = ibusConnected ? IPlugHelper.getIPlugVersionSafe(plugDescription) : "";
         if (iPlugVersion.equals(IPlugVersionInspector.VERSION_UDK_5_0_DSC_ADDRESS)) {
             qStr = IPlugHelper.HIT_KEY_ADDRESS_ADDRID + ":" + docUuid.trim() + " iplugs:\"" + plugId + "\" ranking:score";
         } else if (iPlugVersion.equals(IPlugVersionInspector.VERSION_IDC_1_0_2_DSC_ADDRESS)) {
