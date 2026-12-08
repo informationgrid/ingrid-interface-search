@@ -603,7 +603,7 @@ public class OpensearchServlet extends HttpServlet implements SearchInterfaceSer
 
                                     String columnName = columns[i].getTargetName();
                                     detailElement.addElement("ingrid:detail-key").addText(columnName);
-                                    detailElement.addElement("ingrid:detail-value").addText(OpensearchUtil.removeInvalidChars(record.getValueAsString(columns[i]).trim().replaceAll("\n", "<br />")));
+                                    detailElement.addElement("ingrid:detail-value").addText(OpensearchUtil.removeInvalidChars(getRecordValueAsString(record, columns[i]).trim().replaceAll("\n", "<br />")));
                                 }
                             }
                             addSubRecords(record, details);
@@ -628,12 +628,40 @@ public class OpensearchServlet extends HttpServlet implements SearchInterfaceSer
                     Element detail = subElement.addElement("ingrid:detail");
                     String columnName = columns[j].getTargetName();
                     detail.addElement("ingrid:detail-key").addText(columnName);
-                    detail.addElement("ingrid:detail-value").addText(OpensearchUtil.removeInvalidChars(subRecords[i].getValueAsString(columns[j]).trim().replaceAll("\n", "<br />")));
+                    detail.addElement("ingrid:detail-value").addText(OpensearchUtil.removeInvalidChars(getRecordValueAsString(subRecords[i], columns[j]).trim().replaceAll("\n", "<br />")));
                 }
             }
 
             addSubRecords(subRecords[i], subElement);
         }
+    }
+
+    /**
+     * Type-safe variant of {@link Record#getValueAsString(Column)}, which throws a ClassCastException
+     * if the column value is not a String (e.g. a Map or a List).
+     */
+    private String getRecordValueAsString(Record record, Column column) {
+        Object value = record.get(column.toString());
+        if (value == null) {
+            if (record.containsKey(column.toString())) {
+                return "";
+            }
+            // value may be stored in a sub record
+            for (Record subRecord : record.getSubRecords()) {
+                String subValue = getRecordValueAsString(subRecord, column);
+                if (!subValue.isEmpty()) {
+                    return subValue;
+                }
+            }
+            return "";
+        }
+        if (value instanceof String) {
+            return (String) value;
+        }
+        if (value instanceof Object[]) {
+            return Arrays.deepToString((Object[]) value);
+        }
+        return value.toString();
     }
 
     private void addItemLink(Element item, IngridHit hit, RequestWrapper requestWrapper, boolean ibusConnected) throws Exception {
