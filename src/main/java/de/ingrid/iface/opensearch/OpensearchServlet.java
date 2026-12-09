@@ -60,9 +60,12 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
+import java.time.Instant;
+import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.*;
 
 /**
@@ -437,7 +440,7 @@ public class OpensearchServlet extends HttpServlet implements SearchInterfaceSer
         }
     }
 
-    private String getModTimeString(IngridHit hit) {
+    String getModTimeString(IngridHit hit) {
         IngridHitDetail detail = hit.getHitDetail();
         // handle last modified time
         // first try the metadata time introduced in ticket #1084
@@ -447,9 +450,22 @@ public class OpensearchServlet extends HttpServlet implements SearchInterfaceSer
             modTime = OpensearchUtil.getDetailValue(detail, "t01_object.mod_time");
         }
         if (modTime != null && modTime.length() > 0) {
+            Instant instant = null;
             Date d = UtilsDate.parseDateString(modTime);
-            ZonedDateTime zdt = ZonedDateTime.ofInstant(d.toInstant(), ZoneId.of("Europe/Berlin"));
-            return DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSXXX").format(zdt);
+            if (d != null) {
+                instant = d.toInstant();
+            } else {
+                try {
+                    // e.g. 2026-10-05T00:00:00.000Z
+                    instant = OffsetDateTime.parse(modTime).toInstant();
+                } catch (DateTimeParseException e) {
+                    log.warn("Could not parse modification time: " + modTime);
+                }
+            }
+            if (instant != null) {
+                ZonedDateTime zdt = ZonedDateTime.ofInstant(instant, ZoneId.of("Europe/Berlin"));
+                return DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSXXX").format(zdt);
+            }
         }
         return "";
     }
