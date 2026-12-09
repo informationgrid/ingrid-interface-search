@@ -1,3 +1,4 @@
+#!/bin/sh
 ###
 # **************************************************-
 # ingrid-interface-search
@@ -7,12 +8,12 @@
 # Licensed under the EUPL, Version 1.2 or – as soon they will be
 # approved by the European Commission - subsequent versions of the
 # EUPL (the "Licence");
-# 
+#
 # You may not use this work except in compliance with the Licence.
 # You may obtain a copy of the Licence at:
-# 
+#
 # https://joinup.ec.europa.eu/software/page/eupl
-# 
+#
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the Licence is distributed on an "AS IS" basis,
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -20,7 +21,6 @@
 # limitations under the Licence.
 # **************************************************#
 ###
-#!/bin/sh
 #
 ##
 # Environment Variables
@@ -65,7 +65,7 @@ stopIplug()
 			else
 				COUNTER=1
 				SECS=0
-				while [  $COUNTER -lt 10 ]; 
+				while [  $COUNTER -lt 10 ];
 				do
 					COUNTER=$(($COUNTER + 1))
 					echo "process is still running. wait 1 more sec."
@@ -76,15 +76,15 @@ stopIplug()
 					    echo "process ($procid) has been terminated after $SECS sec."
 					    unlink $PID
 					    exit 0
-					fi					
+					fi
 				done
 				echo "process is still running. force kill -9."
 				kill -9 `cat $PID`
 				exit 0
-			fi 
+			fi
 		else
 			echo "process is not running. Exit."
-			unlink $PID 
+			unlink $PID
 		fi
 	else
 		echo "process is not running. Exit."
@@ -108,7 +108,7 @@ stopNoExitIplug()
 			else
 				COUNTER=1
 				SECS=0
-				while [  $COUNTER -lt 10 ]; 
+				while [  $COUNTER -lt 10 ];
 				do
 					COUNTER=$(($COUNTER + 1))
 					echo "process is still running. wait 1 more sec."
@@ -118,13 +118,13 @@ stopNoExitIplug()
 						SECS=$(($COUNTER + $SECS))
 					    echo "process ($procid) has been terminated after $SECS sec."
 					    unlink $PID
-					fi					
+					fi
 				done
 				echo "process is still running. force kill -9."
 				kill -9 `cat $PID`
 			fi
 		else
-			echo "process is not running. Exit."			
+			echo "process is not running. Exit."
 		fi
     else
       echo "process is not running. Exit."
@@ -143,24 +143,24 @@ startIplug()
         exit 1
       fi
   fi
-  
+
   # some Java parameters
   if [ "$INGRID_JAVA_HOME" != "" ]; then
     #echo "run java in $INGRID_JAVA_HOME"
     JAVA_HOME=$INGRID_JAVA_HOME
   fi
-  
+
   if [ "$JAVA_HOME" = "" ]; then
     echo "Error: JAVA_HOME is not set."
     exit 1
   fi
-  
+
   JAVA=$JAVA_HOME/bin/java
 
   # CLASSPATH initially contains $INGRID_CONF_DIR, or defaults to $INGRID_HOME/conf
   CLASSPATH=${CLASSPATH}:${INGRID_CONF_DIR:=$INGRID_HOME/conf}
   CLASSPATH=${CLASSPATH}:$JAVA_HOME/lib/tools.jar
-  
+
   # so that filenames w/ spaces are handled correctly in loops below
   IFS=
   # add libs to CLASSPATH
@@ -169,7 +169,7 @@ startIplug()
   done
   # restore ordinary behaviour
   unset IFS
-  
+
   # cygwin path translation
   if expr `uname` : 'CYGWIN*' > /dev/null; then
     CLASSPATH=`cygpath -p -w "$CLASSPATH"`
@@ -208,7 +208,7 @@ STARTING_USER=`whoami`
 if [ "$STARTING_USER" != "$INGRID_USER" ]; then
   echo "You must be user '$INGRID_USER' to start that script! Set INGRID_USER in environment to overwrite this."
   exit 1
-fi 
+fi
 
 case "$1" in
   start)
