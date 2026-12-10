@@ -1,3 +1,10 @@
+# Changelog
+
+## 8.5.3 (10.12.2026)
+
+### Features
+
+* Datensätze vom Typ "OpenData" werden über die Opensearch Schnittstelle nicht ausgegeben (#9823)
 
 ## 8.5.0 (06.10.2026)
 
